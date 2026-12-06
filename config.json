@@ -1,18 +1,54 @@
 {
   "_説明": "投稿対象と各SNSの安全設定。venues は \"auto\"（自動選定）か会場名のリスト",
   "sports": {
-    "boat":   {"enabled": true,  "venues": "auto", "max_venues": 3},
-    "keirin": {"enabled": true,  "venues": "auto", "max_venues": 2},
-    "keiba":  {"enabled": true,  "venues": "auto", "max_venues": 2}
+    "boat": {
+      "enabled": true,
+      "venues": "auto",
+      "max_venues": 3
+    },
+    "keirin": {
+      "enabled": true,
+      "venues": "auto",
+      "max_venues": 2
+    },
+    "keiba": {
+      "enabled": true,
+      "venues": "auto",
+      "max_venues": 2
+    }
   },
   "include_picks": false,
   "cta_text": "詳しい予想はプロフィールのリンクから",
-  "post_window": {"start": "08:00", "end": "11:30"},
+  "post_window": {
+    "start": "08:00",
+    "end": "11:30"
+  },
   "platforms": {
-    "x":         {"enabled": true,  "daily_max": 6, "min_interval_min": 25},
-    "threads":   {"enabled": true,  "daily_max": 6, "min_interval_min": 25},
-    "instagram": {"enabled": true,  "daily_max": 4, "min_interval_min": 40},
-    "youtube":   {"enabled": false, "daily_max": 3, "min_interval_min": 60},
-    "tiktok":    {"enabled": false, "daily_max": 2, "min_interval_min": 90}
-  }
+    "x": {
+      "enabled": false,
+      "daily_max": 6,
+      "min_interval_min": 25
+    },
+    "threads": {
+      "enabled": true,
+      "daily_max": 6,
+      "min_interval_min": 25
+    },
+    "instagram": {
+      "enabled": true,
+      "daily_max": 4,
+      "min_interval_min": 40
+    },
+    "youtube": {
+      "enabled": false,
+      "daily_max": 3,
+      "min_interval_min": 60
+    },
+    "tiktok": {
+      "enabled": false,
+      "daily_max": 2,
+      "min_interval_min": 90
+    }
+  },
+  "_X": "X は API が従量課金のため無効化（有効にする場合は true にしてクレジットをチャージ）"
 }
