@@ -242,6 +242,9 @@ def cmd_post_one(args):
                 "media": {"landscape": f"{base}/landscape.png", "portrait": f"{base}/portrait.jpg", "short": f"{base}/short.mp4"}}
         q["items"].append(item)
     content = _content(item, v)
+    if args.no_image:
+        content.pop("image_path", None)
+        content.pop("image_url", None)
     print(f"[テスト投稿] {args.platform} / {v.venue}")
     print(content["text"])
     mod = importlib.import_module(f".platforms.{args.platform}", __package__)
@@ -296,6 +299,7 @@ def main():
     po.add_argument("--platform", required=True, choices=PLATFORMS)
     po.add_argument("--sport", required=True)
     po.add_argument("--index", type=int, default=0)
+    po.add_argument("--no-image", action="store_true")
     sub.add_parser("status")
     dm = sub.add_parser("demo")
     dm.add_argument("--overwrite", action="store_true")

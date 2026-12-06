@@ -37,7 +37,7 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - name: 投稿
-        run: python -m race_bot.main post-one --platform $(cut -d' ' -f1 test-post.txt) --sport $(cut -d' ' -f2 test-post.txt) --index $(cut -d' ' -f3 test-post.txt)
+        run: python -m race_bot.main post-one --platform $(cut -d' ' -f1 test-post.txt) --sport $(cut -d' ' -f2 test-post.txt) --index $(cut -d' ' -f3 test-post.txt) $(grep -q noimage test-post.txt && echo --no-image)
       - name: 結果をコミット
         if: always()
         run: |
