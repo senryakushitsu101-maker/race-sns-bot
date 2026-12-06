@@ -96,7 +96,7 @@ def header(d, W, h, sport, v, date, title_size, meta_size):
     d.text((int(W * 0.03), int(h * 0.40)), v.venue, font=F(title_size), fill=WHITE)
     meta = f"{date.replace('-', '/')}  {v.grade}"
     d.text((W - int(W * 0.03) - d.textlength(meta, font=F(meta_size)), int(h * 0.12)), meta, font=F(meta_size), fill=WHITE)
-    mt = wrap(d, v.meeting_name, F(meta_size), int(W * 0.5), 1)
+    mt = wrap(d, v.meeting_name, F(meta_size), int(W * 0.62), 1)
     if mt:
         d.text((W - int(W * 0.03) - d.textlength(mt[0], font=F(meta_size)), int(h * 0.62)), mt[0], font=F(meta_size), fill=WHITE)
 

@@ -1,6 +1,8 @@
 """
 使い方:
-  python -m race_bot.main generate            # 調査→文章→画像/動画→投稿キュー作成
+  python -m race_bot.main generate            # [APIキー方式] 調査→文章→画像/動画→投稿キュー作成
+  python -m race_bot.main build               # [定期タスク方式] state/日付/競技/draft.json から画像/動画→投稿キュー作成
+  python -m race_bot.main check FILE...       # draft.json の形式・表現チェック
   python -m race_bot.main post                # 時刻が来た投稿を実行（1回の実行でSNSごとに最大1件）
   python -m race_bot.main status              # 本日の投稿予定・結果を表示
   python -m race_bot.main demo                # サンプルデータで画像/動画/キューを作る（APIキー不要）
@@ -103,8 +105,59 @@ def cmd_generate(args):
             print(f"  [エラー] {sport}: {e}", file=sys.stderr)
             continue
         entries += process(preview, date, notes)
+    finish(date, entries)
+
+
+def finish(date, entries):
+    if not entries:
+        print("投稿できる会場がありませんでした（キューは作成しません）")
+        return
     q = make_queue(date, entries)
     print(f"投稿予定 {sum(i['status'] == 'pending' for i in q['items'])} 件")
+
+
+def load_draft(path: Path) -> DailyPreview:
+    return DailyPreview.model_validate_json(path.read_text(encoding="utf-8"))
+
+
+def cmd_build(args):
+    """Claude（定期タスク）が保存した state/日付/競技/draft.json から画像・投稿予定を作る"""
+    date = today()
+    day = STATE / date.strftime("%Y%m%d")
+    drafts = sorted(day.glob("*/draft.json"))
+    if not drafts:
+        print(f"{day} に draft.json がありません")
+        return
+    guard_existing(date, args.overwrite)
+    entries = []
+    for d in drafts:
+        preview = load_draft(d)
+        if not CONFIG["sports"].get(preview.sport, {}).get("enabled"):
+            continue
+        print(f"== {preview.sport}")
+        notes = d.with_name("notes.md")
+        entries += process(preview, date, notes.read_text(encoding="utf-8") if notes.exists() else None)
+    finish(date, entries)
+
+
+def cmd_check(args):
+    """draft.json の形式と表現をチェック（定期タスクが保存前に使う）"""
+    ok = True
+    for path in args.paths:
+        try:
+            p = load_draft(Path(path))
+        except Exception as e:
+            print(f"NG {path}: 形式エラー {e}")
+            ok = False
+            continue
+        for v in p.venues:
+            try:
+                check_and_format(v.model_copy(deep=True), p.sport, CONFIG["include_picks"])
+                print(f"OK {path}: {v.venue}")
+            except ComplianceError as e:
+                print(f"NG {path}: {v.venue}: {e}")
+                ok = False
+    sys.exit(0 if ok else 1)
 
 
 def _content(item, v):
@@ -203,11 +256,15 @@ def main():
     g.add_argument("--overwrite", action="store_true")
     pp = sub.add_parser("post")
     pp.add_argument("--force", action="store_true", help="予定時刻・間隔を無視（テスト用）")
+    b = sub.add_parser("build")
+    b.add_argument("--overwrite", action="store_true")
+    c = sub.add_parser("check")
+    c.add_argument("paths", nargs="+")
     sub.add_parser("status")
     dm = sub.add_parser("demo")
     dm.add_argument("--overwrite", action="store_true")
     args = ap.parse_args()
-    {"generate": cmd_generate, "post": cmd_post, "status": cmd_status, "demo": cmd_demo}[args.cmd](args)
+    {"generate": cmd_generate, "build": cmd_build, "check": cmd_check, "post": cmd_post, "status": cmd_status, "demo": cmd_demo}[args.cmd](args)
 
 
 if __name__ == "__main__":

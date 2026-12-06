@@ -1,6 +1,11 @@
 name: 1. 朝の生成（調査・文章・画像・動画・投稿予定）
 
 on:
+  # 定期タスク（Claude）が draft.json を push したら自動で動く
+  push:
+    branches: [main]
+    paths: ["state/*/*/draft.json"]
+  # APIキー方式（ANTHROPIC_API_KEY を登録した場合）用の時刻起動
   schedule:
     - cron: "0 22 * * *"   # 毎日 7:00 JST
   workflow_dispatch:
@@ -47,7 +52,15 @@ jobs:
       - run: pip install -r requirements.txt
 
       - name: 生成
-        run: python -m race_bot.main generate ${{ inputs.overwrite && '--overwrite' || '' }}
+        run: |
+          OPT="${{ inputs.overwrite && '--overwrite' || '' }}"
+          if ls state/$(date +%Y%m%d)/*/draft.json >/dev/null 2>&1; then
+            python -m race_bot.main build $OPT          # 定期タスク方式（APIキー不要）
+          elif [ -n "$ANTHROPIC_API_KEY" ]; then
+            python -m race_bot.main generate $OPT       # APIキー方式
+          else
+            echo "本日の draft.json がなく、ANTHROPIC_API_KEY も未設定のため何もしません"
+          fi
 
       # Instagram / Threads は画像の公開URLが必要。media ブランチに当日分だけを置く（履歴は残さない）
       - name: 画像・動画を media ブランチへ
@@ -64,4 +77,4 @@ jobs:
         run: |
           git config user.name "race-bot"
           git config user.email "race-bot@users.noreply.github.com"
-          git add state/ && git commit -qm "generate $(date +%F)" && git push || echo "no changes"
+          git add state/ && git commit -qm "generate $(date +%F)" && git pull --rebase -q && git push || echo "no changes"
