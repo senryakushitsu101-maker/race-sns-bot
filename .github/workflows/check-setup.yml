@@ -3,7 +3,7 @@ name: 0. 設定チェック（キーの登録確認）
 # キーの値は表示せず、登録されているか・X に接続できるかだけを確認する
 on:
   push:
-    paths: [".github/workflows/check-setup.yml"]
+    paths: [".github/workflows/check-setup.yml", "check-setup.txt"]
   workflow_dispatch:
 
 jobs:
@@ -41,13 +41,20 @@ jobs:
           from requests_oauthlib import OAuth1Session
           s = OAuth1Session(os.environ["X_API_KEY"], os.environ["X_API_SECRET"], os.environ["X_ACCESS_TOKEN"], os.environ["X_ACCESS_TOKEN_SECRET"])
           r = s.get("https://api.x.com/2/users/me", timeout=30)
-          print("status", r.status_code, r.text[:300])
-          open(os.environ["GITHUB_OUTPUT"], "a").write(f"code={r.status_code}\n")
+          lvl = r.headers.get("x-access-level", "")
+          print("status", r.status_code, "access-level", lvl)
+          open(os.environ["GITHUB_OUTPUT"], "a").write(f"code={r.status_code}\nlevel={lvl}\n")
           sys.exit(0 if r.status_code in (200, 402) else 1)
           PY
       - name: X 認証OK（キーは正しい）
         continue-on-error: true
         run: test "${{ steps.x.outputs.code }}" = "200" -o "${{ steps.x.outputs.code }}" = "402"
+      - name: トークンの権限が「読み書き」
+        continue-on-error: true
+        run: echo "${{ steps.x.outputs.level }}" | grep -q write
+      - name: トークンの権限が「読み取りのみ」
+        continue-on-error: true
+        run: test "${{ steps.x.outputs.level }}" = "read"
       - name: X クレジット残高あり
         continue-on-error: true
         run: test "${{ steps.x.outputs.code }}" = "200"
