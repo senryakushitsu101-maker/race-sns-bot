@@ -12,8 +12,8 @@
       },
       "platform": "x",
       "due": null,
-      "status": "test-retry",
-      "error": "X画像アップロード 失敗 401: {\n  \"title\": \"Unauthorized\",\n  \"type\": \"about:blank\",\n  \"status\": 401,\n  \"detail\": \"Unauthorized\"\n}"
+      "status": "failed",
+      "error": "X投稿 失敗 401: {\n  \"title\": \"Unauthorized\",\n  \"type\": \"about:blank\",\n  \"status\": 401,\n  \"detail\": \"Unauthorized\"\n}"
     },
     {
       "sport": "boat",
