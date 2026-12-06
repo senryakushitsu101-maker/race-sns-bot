@@ -224,6 +224,38 @@ def cmd_post(args):
         scheduler.save(qpath, q)
 
 
+def cmd_post_one(args):
+    """テスト用：指定した1件だけを今すぐ投稿する（DRY_RUN を無視）"""
+    date = today()
+    ymd = date.strftime("%Y%m%d")
+    qpath = STATE / ymd / "queue.json"
+    q = scheduler.load(qpath) or {"date": date.isoformat(), "halted": {}, "items": []}
+    item = next((i for i in q["items"] if i["platform"] == args.platform and i["sport"] == args.sport
+                 and i["index"] == args.index), None)
+    if item and item["status"] == "posted":
+        sys.exit(f"既に投稿済みです: {item.get('post_id')}")
+    preview = DailyPreview.model_validate_json((STATE / ymd / args.sport / "preview.json").read_text(encoding="utf-8"))
+    v = preview.venues[args.index]
+    if item is None:
+        base = f"{ymd}/{args.sport}/{args.index + 1}"
+        item = {"sport": args.sport, "venue": v.venue, "index": args.index, "platform": args.platform, "due": None,
+                "media": {"landscape": f"{base}/landscape.png", "portrait": f"{base}/portrait.jpg", "short": f"{base}/short.mp4"}}
+        q["items"].append(item)
+    content = _content(item, v)
+    print(f"[テスト投稿] {args.platform} / {v.venue}")
+    print(content["text"])
+    mod = importlib.import_module(f".platforms.{args.platform}", __package__)
+    try:
+        item["post_id"] = mod.post(**content)
+        item["status"], item["posted_at"], item["error"] = "posted", datetime.now(JST).isoformat(), ""
+        print(f"成功: {item['post_id']}")
+    except PostError as e:
+        item["status"], item["error"] = "failed", str(e)
+        print(f"失敗: {e}", file=sys.stderr)
+    scheduler.save(qpath, q)
+    sys.exit(0 if item["status"] == "posted" else 1)
+
+
 def cmd_status(args):
     q = scheduler.load(STATE / today().strftime("%Y%m%d") / "queue.json")
     if not q:
@@ -260,11 +292,15 @@ def main():
     b.add_argument("--overwrite", action="store_true")
     c = sub.add_parser("check")
     c.add_argument("paths", nargs="+")
+    po = sub.add_parser("post-one")
+    po.add_argument("--platform", required=True, choices=PLATFORMS)
+    po.add_argument("--sport", required=True)
+    po.add_argument("--index", type=int, default=0)
     sub.add_parser("status")
     dm = sub.add_parser("demo")
     dm.add_argument("--overwrite", action="store_true")
     args = ap.parse_args()
-    {"generate": cmd_generate, "build": cmd_build, "check": cmd_check, "post": cmd_post, "status": cmd_status, "demo": cmd_demo}[args.cmd](args)
+    {"generate": cmd_generate, "build": cmd_build, "check": cmd_check, "post": cmd_post, "post-one": cmd_post_one, "status": cmd_status, "demo": cmd_demo}[args.cmd](args)
 
 
 if __name__ == "__main__":

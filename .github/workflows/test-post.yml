@@ -1,0 +1,46 @@
+name: 4. テスト投稿（1件だけ今すぐ）
+
+# test-post.txt に「platform sport index」（例: x boat 0）を書いて push すると、その1件だけを投稿する
+on:
+  push:
+    paths: ["test-post.txt"]
+
+concurrency:
+  group: race-bot
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  post-one:
+    runs-on: ubuntu-latest
+    env:
+      TZ: Asia/Tokyo
+      PUBLIC_MEDIA_BASE_URL: https://raw.githubusercontent.com/${{ github.repository }}/media
+      X_API_KEY: ${{ secrets.X_API_KEY }}
+      X_API_SECRET: ${{ secrets.X_API_SECRET }}
+      X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+      X_ACCESS_TOKEN_SECRET: ${{ secrets.X_ACCESS_TOKEN_SECRET }}
+      THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+      INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+      INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: media
+          path: media
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: 投稿
+        run: python -m race_bot.main post-one --platform $(cut -d' ' -f1 test-post.txt) --sport $(cut -d' ' -f2 test-post.txt) --index $(cut -d' ' -f3 test-post.txt)
+      - name: 結果をコミット
+        if: always()
+        run: |
+          git config user.name "race-bot"
+          git config user.email "race-bot@users.noreply.github.com"
+          git add state/ && git commit -qm "test post $(date +%H:%M)" && git pull --rebase -q && git push || echo "no changes"
