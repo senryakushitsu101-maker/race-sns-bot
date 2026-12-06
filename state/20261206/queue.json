@@ -1,0 +1,84 @@
+{
+  "date": "2026-12-06",
+  "halted": {},
+  "items": [
+    {
+      "sport": "boat",
+      "venue": "蒲郡",
+      "index": 0,
+      "media": {
+        "landscape": "20261206/boat/1/landscape.png",
+        "portrait": "20261206/boat/1/portrait.jpg"
+      },
+      "platform": "x",
+      "due": null,
+      "status": "skipped",
+      "error": "認証情報が未設定"
+    },
+    {
+      "sport": "boat",
+      "venue": "徳山",
+      "index": 1,
+      "media": {
+        "landscape": "20261206/boat/2/landscape.png",
+        "portrait": "20261206/boat/2/portrait.jpg"
+      },
+      "platform": "x",
+      "due": null,
+      "status": "skipped",
+      "error": "認証情報が未設定"
+    },
+    {
+      "sport": "boat",
+      "venue": "蒲郡",
+      "index": 0,
+      "media": {
+        "landscape": "20261206/boat/1/landscape.png",
+        "portrait": "20261206/boat/1/portrait.jpg"
+      },
+      "platform": "threads",
+      "due": null,
+      "status": "skipped",
+      "error": "認証情報が未設定"
+    },
+    {
+      "sport": "boat",
+      "venue": "徳山",
+      "index": 1,
+      "media": {
+        "landscape": "20261206/boat/2/landscape.png",
+        "portrait": "20261206/boat/2/portrait.jpg"
+      },
+      "platform": "threads",
+      "due": null,
+      "status": "skipped",
+      "error": "認証情報が未設定"
+    },
+    {
+      "sport": "boat",
+      "venue": "蒲郡",
+      "index": 0,
+      "media": {
+        "landscape": "20261206/boat/1/landscape.png",
+        "portrait": "20261206/boat/1/portrait.jpg"
+      },
+      "platform": "instagram",
+      "due": null,
+      "status": "skipped",
+      "error": "認証情報が未設定"
+    },
+    {
+      "sport": "boat",
+      "venue": "徳山",
+      "index": 1,
+      "media": {
+        "landscape": "20261206/boat/2/landscape.png",
+        "portrait": "20261206/boat/2/portrait.jpg"
+      },
+      "platform": "instagram",
+      "due": null,
+      "status": "skipped",
+      "error": "認証情報が未設定"
+    }
+  ]
+}
