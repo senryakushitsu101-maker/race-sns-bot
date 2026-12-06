@@ -1,0 +1,38 @@
+name: 3. トークン自動更新（Threads / Instagram）
+
+# Threads・Instagram の長期トークンは60日で失効するため、週1回更新して Secrets を書き換える。
+# 使うには Secret「GH_PAT」（このリポジトリの Secrets: Read and write 権限を持つ Fine-grained token）が必要。
+on:
+  schedule:
+    - cron: "17 18 * * 0"   # 毎週月曜 3:17 JST
+  workflow_dispatch:
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GH_PAT }}
+      THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+      INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+    steps:
+      - name: GH_PAT の確認
+        run: |
+          if [ -z "$GH_TOKEN" ]; then echo "::warning::GH_PAT が未設定のため更新できません（手動更新が必要）"; exit 0; fi
+
+      - name: Threads
+        if: env.THREADS_ACCESS_TOKEN != '' && env.GH_TOKEN != ''
+        run: |
+          new=$(curl -sf "https://graph.threads.net/refresh_access_token?grant_type=th_refresh_token&access_token=$THREADS_ACCESS_TOKEN" | jq -r .access_token)
+          [ -n "$new" ] && [ "$new" != null ] || { echo "::error::Threads トークン更新失敗（失効していれば再取得が必要）"; exit 1; }
+          echo "::add-mask::$new"
+          gh secret set THREADS_ACCESS_TOKEN --repo "$GITHUB_REPOSITORY" --body "$new"
+          echo "Threads 更新OK"
+
+      - name: Instagram
+        if: env.INSTAGRAM_ACCESS_TOKEN != '' && env.GH_TOKEN != ''
+        run: |
+          new=$(curl -sf "https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=$INSTAGRAM_ACCESS_TOKEN" | jq -r .access_token)
+          [ -n "$new" ] && [ "$new" != null ] || { echo "::error::Instagram トークン更新失敗（失効していれば再取得が必要）"; exit 1; }
+          echo "::add-mask::$new"
+          gh secret set INSTAGRAM_ACCESS_TOKEN --repo "$GITHUB_REPOSITORY" --body "$new"
+          echo "Instagram 更新OK"
